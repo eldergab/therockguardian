@@ -1,1 +1,552 @@
-..
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Rock Guardian — O Guardião da Rocha | MultiArena</title>
+  <meta name="description" content="Cuide de quem você ama, mesmo de longe. Encontre o túmulo no mapa digital, crie memoriais com QR Code e contrate manutenção com fotos de antes e depois." />
+  
+  <!-- Tailwind CSS via CDN (ideal para GitHub Pages sem etapa de build) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#080D1A',
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            gold: {
+              400: '#FDE047',
+              500: '#FACC15',
+              600: '#EAB308',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .glass-card {
+      background: rgba(30, 41, 59, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+    }
+    .gold-glow {
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.18);
+    }
+  </style>
+</head>
+<body class="bg-navy-900 text-white font-sans antialiased selection:bg-gold-500 selection:text-navy-900">
+
+  <!-- NAVEGAÇÃO SUPERIOR -->
+  <header class="sticky top-0 z-40 bg-navy-950/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-gold-500 font-display font-extrabold text-lg">
+          RG
+        </div>
+        <div>
+          <span class="font-display font-extrabold tracking-tight text-white block leading-none">THE ROCK GUARDIAN</span>
+          <span class="text-[11px] text-slate-400 tracking-wide">O Guardião da Rocha • MultiArena</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+        <a href="#como-funciona" class="hover:text-gold-500 transition">Como Funciona</a>
+        <a href="#familias" class="hover:text-gold-500 transition">Para Famílias</a>
+        <a href="#cemiterios" class="hover:text-gold-500 transition">Para Cemitérios</a>
+        <a href="#prestadores" class="hover:text-gold-500 transition">Prestadores</a>
+        <a href="#doacao" class="hover:text-gold-500 transition">Doação</a>
+      </nav>
+
+      <button onclick="openModal('modal-buscar')" class="bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-bold text-xs sm:text-sm px-4 py-2 rounded-full transition shadow-md">
+        Buscar Túmulo
+      </button>
+    </div>
+  </header>
+
+  <!-- BLOCO 1: HERO -->
+  <section class="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28 bg-gradient-to-b from-navy-950 via-navy-900 to-navy-900">
+    <div class="absolute inset-0 pointer-events-none opacity-20 bg-[radial-gradient(circle_at_top_right,_#FACC15_0%,_transparent_45%)]"></div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        
+        <!-- Texto Principal -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-500 text-xs font-semibold mb-6">
+            <span>🛡️ Mais uma iniciativa oficial MultiArena</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[52px] leading-tight tracking-tight text-white mb-5">
+            Cuide de quem você ama, <span class="text-gold-500">mesmo de longe.</span>
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+            Encontre o túmulo do seu ente querido no mapa digital, peça serviços de manutenção pelo celular e receba foto de antes e depois de tudo que foi feito. Sem se deslocar, sem se preocupar e com total segurança.
+          </p>
+
+          <!-- 3 Botões Principais -->
+          <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3.5 justify-center lg:justify-start">
+            <button onclick="openModal('modal-buscar')" class="w-full sm:w-auto px-6 py-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm tracking-wide transition shadow-lg gold-glow flex items-center justify-center gap-2">
+              <span>📍 SOU FAMÍLIA — ENCONTRAR UM TÚMULO</span>
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3 mt-3.5 max-w-xl mx-auto lg:mx-0">
+            <button onclick="openModal('modal-cemiterio')" class="px-5 py-3.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-gold-500/35 text-white font-display font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <span>🏛️ SOU CEMITÉRIO — QUERO FAZER PARTE</span>
+            </button>
+            <button onclick="openModal('modal-prestador')" class="px-5 py-3.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/15 text-white font-display font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+              <span>🛠️ SOU PRESTADOR — QUERO TRABALHAR</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Destaque Mascote / Preview -->
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-3xl p-6 sm:p-8 gold-glow relative">
+            <!-- Dica: substitua o bloco visual abaixo pela imagem do mascote salvando-a como 'mascote.jpg' na pasta do repositório -->
+            <div class="rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 border border-gold-500/25 p-6 text-center mb-5">
+              <div class="w-24 h-24 mx-auto mb-4 rounded-2xl bg-gold-500/15 border border-gold-500/40 flex items-center justify-center text-5xl">
+                🗿
+              </div>
+              <p class="font-display font-bold text-gold-500 text-lg">THE ROCK GUARDIAN</p>
+              <p class="text-xs text-slate-400 mt-1">O Guardião da Rocha</p>
+              <blockquote class="mt-4 text-sm italic text-slate-200 bg-navy-900/70 rounded-xl p-3.5 border border-white/5">
+                “Eu sou o Guardião da Rocha... e cheguei para tornar os momentos bons e mais queridos, eternos.”
+              </blockquote>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+              <div class="bg-navy-950/70 rounded-xl p-3 border border-white/5">
+                <span class="block font-display font-extrabold text-gold-500 text-base">100%</span>
+                <span class="text-slate-400">Grátis p/ Famílias</span>
+              </div>
+              <div class="bg-navy-950/70 rounded-xl p-3 border border-white/5">
+                <span class="block font-display font-extrabold text-gold-500 text-base">QR Code</span>
+                <span class="text-slate-400">Memória Viva</span>
+              </div>
+              <div class="bg-navy-950/70 rounded-xl p-3 border border-white/5">
+                <span class="block font-display font-extrabold text-gold-500 text-base">Antes/Depois</span>
+                <span class="text-slate-400">Foto Garantida</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOCO 2: COMO FUNCIONA (3 PASSOS) -->
+  <section id="como-funciona" class="py-16 sm:py-24 bg-navy-950 border-y border-white/5">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Simples e Seguro</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-4xl mt-2">Como funciona? É simples, em 3 passos</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <!-- Passo 1 -->
+        <div class="glass-card rounded-2xl p-6 sm:p-7">
+          <div class="w-11 h-11 rounded-xl bg-gold-500 text-navy-900 font-display font-extrabold text-lg flex items-center justify-center mb-5">
+            1
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-2.5">Você encontra</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Digite o nome do seu ente querido e veja no mapa exatamente onde ele está sepultado. Sem ficar procurando, sem se perder no cemitério.
+          </p>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="glass-card rounded-2xl p-6 sm:p-7">
+          <div class="w-11 h-11 rounded-xl bg-gold-500 text-navy-900 font-display font-extrabold text-lg flex items-center justify-center mb-5">
+            2
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-2.5">Você pede</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Precisa limpar? Colocar flores? Pintar? Reformar? Você escolhe o serviço pelo celular, na hora que quiser.
+          </p>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="glass-card rounded-2xl p-6 sm:p-7">
+          <div class="w-11 h-11 rounded-xl bg-gold-500 text-navy-900 font-display font-extrabold text-lg flex items-center justify-center mb-5">
+            3
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-2.5">Você aprova</h3>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            O prestador faz o serviço, tira foto do antes e do depois e manda pra você. <strong class="text-gold-500">Só depois que você aprovar, ele recebe.</strong>
+          </p>
+        </div>
+      </div>
+
+      <p class="text-center text-slate-300 font-medium mt-10 text-sm sm:text-base">
+        Simples assim. Você cuida de longe, e tem certeza que foi feito.
+      </p>
+    </div>
+  </section>
+
+  <!-- BLOCO 3: PARA A FAMÍLIA -->
+  <section id="familias" class="py-16 sm:py-24">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6">
+          <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Para a Família</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl mt-2 mb-4">
+            Você mora em outra cidade? Não pode ir toda semana ao cemitério?
+          </h2>
+          <p class="text-slate-300 text-base mb-6">
+            O <strong class="text-white">The Rock Guardian</strong> é pra você. Acesso 100% gratuito para localizar, homenagear e acompanhar tudo de onde estiver.
+          </p>
+
+          <ul class="space-y-3.5 text-sm sm:text-base text-slate-200">
+            <li class="flex items-start gap-3">
+              <span class="text-gold-500 font-bold mt-0.5">✓</span>
+              <span>Localização exata do túmulo no mapa digital (fim do problema de plaquinhas perdidas)</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-gold-500 font-bold mt-0.5">✓</span>
+              <span>Jardinagem, limpeza, pintura, marmoraria, floricultura e muito mais</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-gold-500 font-bold mt-0.5">✓</span>
+              <span>Foto de antes e depois de cada serviço realizado</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-gold-500 font-bold mt-0.5">✓</span>
+              <span>Memorial digital com QR Code, fotos, vídeos e histórico completo do túmulo</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-gold-500 font-bold mt-0.5">✓</span>
+              <span>Doação direta para ajudar a melhorar o cemitério</span>
+            </li>
+          </ul>
+
+          <div class="mt-8 p-4 rounded-xl bg-gold-500/10 border border-gold-500/30">
+            <p class="text-gold-400 font-display font-bold text-sm sm:text-base">
+              “Porque o amor não acaba, e o cuidado também não pode acabar.”
+            </p>
+          </div>
+        </div>
+
+        <!-- Simulação Visual de Tela do App -->
+        <div class="lg:col-span-6">
+          <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-md mx-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+              <div>
+                <span class="text-xs text-gold-500 font-semibold uppercase">Aprovação de Serviço #1042</span>
+                <h4 class="font-display font-bold text-white text-lg">Limpeza e Floricultura</h4>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-semibold">Concluído</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-5">
+              <div class="bg-navy-950 rounded-xl p-3 border border-white/10 text-center">
+                <span class="inline-block px-2 py-0.5 rounded bg-slate-700 text-[10px] font-bold uppercase mb-2">Antes</span>
+                <div class="h-24 rounded-lg bg-navy-800 flex items-center justify-center text-slate-400 text-xs px-2">
+                  Registro inicial do jazigo
+                </div>
+              </div>
+              <div class="bg-navy-950 rounded-xl p-3 border border-gold-500/40 text-center">
+                <span class="inline-block px-2 py-0.5 rounded bg-gold-500 text-navy-900 text-[10px] font-bold uppercase mb-2">Depois</span>
+                <div class="h-24 rounded-lg bg-navy-800 flex items-center justify-center text-gold-400 text-xs px-2">
+                  Jazigo limpo, lavado e com flores frescas
+                </div>
+              </div>
+            </div>
+
+            <button onclick="openModal('modal-buscar')" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm transition">
+              EXPERIMENTAR BUSCA DE TÚMULO
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOCO 4: PARA O CEMITÉRIO -->
+  <section id="cemiterios" class="py-16 sm:py-24 bg-navy-950 border-y border-white/5">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="glass-card rounded-3xl p-8 sm:p-12">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7">
+            <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Para o Cemitério</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl mt-2 mb-4">
+              Seu cemitério pode ganhar dinheiro sem investir nada.
+            </h2>
+            <p class="text-slate-300 text-base mb-6">
+              Ao entrar para o <strong class="text-white">The Rock Guardian</strong>, sua gestão ganha tecnologia, organização e uma nova fonte de receita recorrente:
+            </p>
+
+            <ul class="grid sm:grid-cols-2 gap-3.5 text-sm text-slate-200 mb-8">
+              <li class="bg-navy-900/80 p-3.5 rounded-xl border border-white/5 flex items-start gap-2.5">
+                <span class="text-gold-500 font-bold">🗺️</span>
+                <span>Mapa digital completo de todas as quadras e jazigos</span>
+              </li>
+              <li class="bg-navy-900/80 p-3.5 rounded-xl border border-white/5 flex items-start gap-2.5">
+                <span class="text-gold-500 font-bold">🗂️</span>
+                <span>Banco de dados organizado: nome, nascimento, falecimento e localização</span>
+              </li>
+              <li class="bg-navy-900/80 p-3.5 rounded-xl border border-white/5 flex items-start gap-2.5">
+                <span class="text-gold-500 font-bold">💰</span>
+                <span>Uma parte de cada serviço prestado dentro do seu cemitério</span>
+              </li>
+              <li class="bg-navy-900/80 p-3.5 rounded-xl border border-white/5 flex items-start gap-2.5">
+                <span class="text-gold-500 font-bold">🤝</span>
+                <span>Uma parte de cada doação feita pelas famílias</span>
+              </li>
+            </ul>
+
+            <p class="text-gold-400 font-display font-bold text-base mb-6">
+              Você não paga para entrar. Você ganha quando o serviço acontece.
+            </p>
+
+            <button onclick="openModal('modal-cemiterio')" class="px-7 py-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm transition shadow-lg">
+              QUERO CADASTRAR MEU CEMITÉRIO
+            </button>
+          </div>
+
+          <div class="lg:col-span-5 bg-navy-900/90 rounded-2xl p-6 border border-gold-500/25">
+            <h3 class="font-display font-bold text-lg text-white mb-3">Receba nosso Especialista em Negócios</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">
+              Nosso objetivo é que o seu cemitério ou empresa faça parte deste projeto desde o lançamento. Cuidamos da estruturação digital para facilitar o dia a dia da administração e encantar as famílias.
+            </p>
+            <div class="text-xs text-slate-400 border-t border-white/10 pt-4">
+              ✓ Sem mensalidade de adesão<br/>
+              ✓ Menos filas no atendimento presencial<br/>
+              ✓ Valorização e modernização do espaço
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOCO 5: PARA O PRESTADOR DE SERVIÇO -->
+  <section id="prestadores" class="py-16 sm:py-24">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center">
+      <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Para o Prestador de Serviço</span>
+      <h2 class="font-display font-extrabold text-2xl sm:text-4xl mt-2 mb-4">
+        Você trabalha com cemitério? Ganhe serviço toda semana.
+      </h2>
+      <p class="text-slate-300 text-base max-w-2xl mx-auto mb-8">
+        Cadastre-se, receba pedidos na sua região, faça o serviço, mande a foto e receba. <strong class="text-white">Sem precisar procurar cliente. O cliente te procura.</strong>
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-2.5 max-w-3xl mx-auto mb-10">
+        <span class="px-4 py-2 rounded-full bg-navy-800 border border-gold-500/30 text-sm font-medium">🌿 Jardineiro</span>
+        <span class="px-4 py-2 rounded-full bg-navy-800 border border-gold-500/30 text-sm font-medium">🧱 Pedreiro</span>
+        <span class="px-4 py-2 rounded-full bg-navy-800 border border-gold-500/30 text-sm font-medium">🪨 Marmorista</span>
+        <span class="px-4 py-2 rounded-full bg-navy-800 border border-gold-500/30 text-sm font-medium">🎨 Pintor</span>
+        <span class="px-4 py-2 rounded-full bg-navy-800 border border-gold-500/30 text-sm font-medium">💐 Floricultor</span>
+        <span class="px-4 py-2 rounded-full bg-navy-800 border border-gold-500/30 text-sm font-medium">🕊️ Funerária</span>
+      </div>
+
+      <button onclick="openModal('modal-prestador')" class="px-8 py-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm transition shadow-lg">
+        QUERO SER PRESTADOR
+      </button>
+    </div>
+  </section>
+
+  <!-- BLOCO 6: DOAÇÃO -->
+  <section id="doacao" class="py-16 sm:py-24 bg-navy-950 border-t border-white/5">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Transparência Total</span>
+      <h2 class="font-display font-extrabold text-2xl sm:text-4xl mt-2 mb-4">
+        Quer ajudar um cemitério a ficar mais bonito?
+      </h2>
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-8">
+        Você pode doar qualquer valor para o cemitério que você ama. <strong class="text-gold-500">90% vai direto para o cemitério</strong> e <strong class="text-white">10% mantém o sistema funcionando.</strong>
+      </p>
+
+      <div class="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto mb-8">
+        <div class="glass-card rounded-2xl p-5">
+          <span class="font-display font-extrabold text-3xl text-gold-500">90%</span>
+          <p class="text-sm text-slate-200 mt-1">Direto para melhorias no cemitério escolhido</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5">
+          <span class="font-display font-extrabold text-3xl text-white">10%</span>
+          <p class="text-sm text-slate-300 mt-1">Manutenção e operação da plataforma</p>
+        </div>
+      </div>
+
+      <p class="text-slate-400 italic text-sm mb-8">
+        Doar é um ato de amor para quem já se foi e para quem ainda visita.
+      </p>
+
+      <button onclick="openModal('modal-doar')" class="px-8 py-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm transition shadow-lg">
+        QUERO DOAR
+      </button>
+    </div>
+  </section>
+
+  <!-- BLOCO 7: RODAPÉ / FINAL -->
+  <footer class="bg-navy-950 border-t border-white/10 py-14">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+      <h2 class="font-display font-extrabold text-2xl text-white">THE ROCK GUARDIAN</h2>
+      <p class="text-gold-500 font-semibold text-sm mt-1">O Guardião da Rocha</p>
+      
+      <p class="text-slate-300 text-base max-w-lg mx-auto mt-4 mb-8">
+        Porque cada túmulo guarda uma história. E cada história merece ser cuidada.
+      </p>
+
+      <!-- Substitua 5500000000000 pelo seu número real de WhatsApp com DDI e DDD -->
+      <a href="https://wa.me/5500000000000?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20projeto%20The%20Rock%20Guardian." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-7 py-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-display font-extrabold text-sm transition shadow-lg">
+        <span>💬 FALAR NO WHATSAPP</span>
+      </a>
+
+      <div class="mt-10 pt-6 border-t border-white/10 text-xs text-slate-400">
+        © 2026 The Rock Guardian — Mais uma iniciativa <strong class="text-white">MultiArena</strong>. Todos os direitos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAIS INTERATIVOS ==================== -->
+
+  <!-- MODAL 1: BUSCAR TÚMULO (FAMÍLIA) -->
+  <div id="modal-buscar" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-800 border border-gold-500/40 rounded-2xl max-w-md w-full p-6 relative">
+      <button onclick="closeModal('modal-buscar')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl">&times;</button>
+      <h3 class="font-display font-extrabold text-xl text-white mb-1">Encontrar um Túmulo</h3>
+      <p class="text-xs text-slate-300 mb-4">Preencha os dados para localizar no mapa digital (gratuito).</p>
+
+      <form onsubmit="handleSearch(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Nome completo do falecido *</label>
+          <input type="text" id="busca-nome" required placeholder="Ex: José da Silva" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Nome da mãe</label>
+          <input type="text" placeholder="Ex: Maria Aparecida da Silva" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Data de nascimento</label>
+          <input type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm transition">
+          BUSCAR NO MAPA DIGITAL
+        </button>
+      </form>
+
+      <div id="resultado-busca" class="hidden mt-4 p-4 rounded-xl bg-navy-950 border border-gold-500/40 text-xs space-y-2">
+        <p class="text-gold-500 font-bold">📍 Pré-cadastro de Busca Registrado!</p>
+        <p class="text-slate-300" id="resultado-texto"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CADASTRAR CEMITÉRIO -->
+  <div id="modal-cemiterio" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-800 border border-gold-500/40 rounded-2xl max-w-md w-full p-6 relative">
+      <button onclick="closeModal('modal-cemiterio')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl">&times;</button>
+      <h3 class="font-display font-extrabold text-xl text-white mb-1">Cadastrar Cemitério</h3>
+      <p class="text-xs text-slate-300 mb-4">Sem custo de adesão. Receba nosso especialista em negócios.</p>
+
+      <form onsubmit="handleFormSubmit(event, 'Cemitério')" class="space-y-3.5">
+        <input type="text" required placeholder="Nome do Cemitério ou Empresa *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <input type="text" required placeholder="Cidade / Estado *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <input type="text" required placeholder="Nome do Responsável *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <input type="tel" required placeholder="WhatsApp para contato *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm transition">
+          AGENDAR APRESENTAÇÃO
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: QUERO SER PRESTADOR -->
+  <div id="modal-prestador" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-800 border border-gold-500/40 rounded-2xl max-w-md w-full p-6 relative">
+      <button onclick="closeModal('modal-prestador')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl">&times;</button>
+      <h3 class="font-display font-extrabold text-xl text-white mb-1">Cadastro de Prestador</h3>
+      <p class="text-xs text-slate-300 mb-4">Receba pedidos de manutenção na sua região toda semana.</p>
+
+      <form onsubmit="handleFormSubmit(event, 'Prestador')" class="space-y-3.5">
+        <input type="text" required placeholder="Seu Nome ou Empresa *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <select required class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none">
+          <option value="">Selecione sua especialidade *</option>
+          <option>Jardinagem e Limpeza</option>
+          <option>Marmoraria</option>
+          <option>Pintura e Restauração</option>
+          <option>Pedreiro / Reformas</option>
+          <option>Floricultura</option>
+          <option>Funerária / Outros</option>
+        </select>
+        <input type="text" required placeholder="Cidade / Região de atuação *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <input type="tel" required placeholder="WhatsApp *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm transition">
+          ENVIAR PRÉ-CADASTRO
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: DOAÇÃO -->
+  <div id="modal-doar" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-800 border border-gold-500/40 rounded-2xl max-w-md w-full p-6 relative">
+      <button onclick="closeModal('modal-doar')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl">&times;</button>
+      <h3 class="font-display font-extrabold text-xl text-white mb-1">Fazer uma Doação</h3>
+      <p class="text-xs text-slate-300 mb-4">90% vão direto para o cemitério escolhido e 10% mantêm o sistema.</p>
+
+      <form onsubmit="handleFormSubmit(event, 'Doação')" class="space-y-3.5">
+        <input type="text" required placeholder="Nome do Cemitério que deseja apoiar *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <input type="number" min="5" required placeholder="Valor da doação (R$) *" class="w-full px-3.5 py-2.5 rounded-xl bg-navy-900 border border-white/15 text-sm text-white focus:border-gold-500 outline-none" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-900 font-display font-extrabold text-sm transition">
+          CONTINUAR PARA DOAÇÃO
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      const nome = document.getElementById('busca-nome').value;
+      const box = document.getElementById('resultado-busca');
+      const txt = document.getElementById('resultado-texto');
+      txt.textContent = `Recebemos a consulta para "${nome}". Assim que o cemitério da sua região estiver integrado, você poderá visualizar a quadra, o túmulo no mapa e solicitar serviços.`;
+      box.classList.remove('hidden');
+    }
+
+    function handleFormSubmit(e, tipo) {
+      e.preventDefault();
+      alert(`Solicitação de ${tipo} recebida com sucesso! A equipe MultiArena / The Rock Guardian entrará em contato em breve.`);
+      e.target.reset();
+      document.querySelectorAll('[id^="modal-"]').forEach(m => m.classList.add('hidden'));
+    }
+
+    // Fechar modal ao clicar fora
+    window.addEventListener('click', (e) => {
+      if (e.target.id && e.target.id.startsWith('modal-')) {
+        closeModal(e.target.id);
+      }
+    });
+  </script>
+</body>
+</html>
