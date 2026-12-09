@@ -1,1 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playbook Interno — The Rock Guardian | MultiArena</title>
+  <meta name="description" content="Guia interno de treinamento da equipe: vendas, recepção, telefonista, programação, office boy e diretoria — The Rock Guardian (MultiArena)." />
 
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#080D1A',
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            gold: {
+              400: '#FDE047',
+              500: '#FACC15',
+              600: '#EAB308',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(250, 204, 21, 0.22);
+    }
+  </style>
+</head>
+<body class="bg-navy-900 text-white font-sans antialiased selection:bg-gold-500 selection:text-navy-900">
+
+  <!-- FAIXA DE USO INTERNO -->
+  <div class="bg-gold-500 text-navy-950 text-xs font-display font-extrabold py-2 px-4 text-center tracking-wide">
+    🔒 USO INTERNO — TREINAMENTO DE EQUIPE • THE ROCK GUARDIAN (INICIATIVA MULTIARENA) • PRÉ-LANÇAMENTO
+  </div>
+
+  <!-- CABEÇALHO -->
+  <header class="sticky top-0 z-40 bg-navy-950/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img
+          src="../mascote.jpg"
+          alt="Ícone do mascote The Rock Guardian"
+          class="w-11 h-11 rounded-xl object-cover border border-gold-500/40 shrink-0"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-white block leading-tight">
+            PLAYBOOK INTERNO — THE ROCK GUARDIAN
+          </span>
+          <span class="text-xs text-slate-400">O Guardião da Rocha • Alinhamento Oficial MultiArena</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 w-full sm:w-auto">
+        <input
+          id="filtro-busca"
+          type="text"
+          oninput="filtrarConteudo()"
+          placeholder="Buscar roteiro, objeção, função..."
+          class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-navy-800 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-400 focus:border-gold-500 outline-none"
+        />
+        <a href="../index.html" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 border border-white/15 text-xs font-semibold text-slate-200 whitespace-nowrap transition">
+          Ver Landing
+        </a>
+      </div>
+    </div>
+
+    <!-- SELETOR POR FUNÇÃO -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex gap-2 overflow-x-auto no-scrollbar" id="role-tabs">
+      <button data-role="todos" onclick="selecionarFuncao('todos')" class="role-btn active px-3.5 py-1.5 rounded-full text-xs font-display font-bold bg-gold-500 text-navy-950 whitespace-nowrap transition">
+        Todos (Visão Completa)
+      </button>
+      <button data-role="vendas" onclick="selecionarFuncao('vendas')" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-display font-bold bg-navy-800 text-slate-300 hover:text-white border border-white/10 whitespace-nowrap transition">
+        💼 Vendas / Especialistas
+      </button>
+      <button data-role="atendimento" onclick="selecionarFuncao('atendimento')" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-display font-bold bg-navy-800 text-slate-300 hover:text-white border border-white/10 whitespace-nowrap transition">
+        📞 Recepção & Telefonista
+      </button>
+      <button data-role="programacao" onclick="selecionarFuncao('programacao')" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-display font-bold bg-navy-800 text-slate-300 hover:text-white border border-white/10 whitespace-nowrap transition">
+        💻 Programação & Produto
+      </button>
+      <button data-role="campo" onclick="selecionarFuncao('campo')" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-display font-bold bg-navy-800 text-slate-300 hover:text-white border border-white/10 whitespace-nowrap transition">
+        📦 Office Boy & Operação
+      </button>
+      <button data-role="diretoria" onclick="selecionarFuncao('diretoria')" class="role-btn px-3.5 py-1.5 rounded-full text-xs font-display font-bold bg-navy-800 text-slate-300 hover:text-white border border-white/10 whitespace-nowrap transition">
+        🏛️ Diretoria & Estratégia
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+
+    <!-- RESUMO GERAL: O QUE TODOS PRECISAM SABER NA PONTA DA LÍNGUA -->
+    <section data-role="todos vendas atendimento programacao campo diretoria" class="searchable glass-panel rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-6 mb-6">
+        <div>
+          <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Regra de Ouro da Equipe</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">
+            O que é o <span class="text-gold-500">The Rock Guardian</span> e o que ele faz?
+          </h1>
+        </div>
+        <div class="bg-navy-950/80 border border-gold-500/30 rounded-2xl px-4 py-3 text-xs sm:text-sm text-slate-200 max-w-md">
+          <strong class="text-gold-400">Fala oficial do mascote:</strong><br/>
+          “Eu sou o Guardião da Rocha... e cheguei para tornar os momentos bons e mais queridos, eternos.”
+        </div>
+      </div>
+
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+        O <strong class="text-white">The Rock Guardian</strong> é uma iniciativa oficial da <strong class="text-white">MultiArena</strong> que conecta <strong class="text-gold-400">famílias</strong>, <strong class="text-gold-400">cemitérios</strong> e <strong class="text-gold-400">prestadores de serviço</strong>. O mascote representa paz, limpeza, respeito, organização e cuidado contínuo.
+      </p>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <span class="font-display font-extrabold text-gold-500 block mb-1">1. Famílias (Grátis)</span>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Localizam o túmulo no mapa digital, criam memorial com QR Code (fotos, vídeos e história), pedem manutenção à distância e aprovam por foto de antes e depois.
+          </p>
+        </div>
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <span class="font-display font-extrabold text-gold-500 block mb-1">2. Cemitérios</span>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Recebem mapa digital e base organizada, reduzem confusão com plaquinhas perdidas e ganham participação em serviços realizados e doações.
+          </p>
+        </div>
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <span class="font-display font-extrabold text-gold-500 block mb-1">3. Prestadores</span>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Jardineiros, pedreiros, marmoristas, pintores, floricultores e funerárias recebem pedidos na região, enviam foto de antes e depois e recebem após aprovação.
+          </p>
+        </div>
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <span class="font-display font-extrabold text-gold-500 block mb-1">4. Doações (90% / 10%)</span>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Qualquer valor doado para melhorar um cemitério destina <strong class="text-gold-400">90% ao cemitério</strong> e <strong class="text-white">10% para manter o sistema</strong> funcionando.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. EQUIPE DE VENDAS / ESPECIALISTAS DE NEGÓCIOS -->
+    <section data-role="todos vendas diretoria" class="searchable space-y-6">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Setor Comercial</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">💼 Equipe de Vendas & Especialistas de Negócios</h2>
+        </div>
+        <span class="text-xs px-3 py-1 rounded-full bg-gold-500/15 text-gold-400 border border-gold-500/30 font-semibold">
+          Objetivo: Fazer cemitérios e empresas entrarem no projeto
+        </span>
+      </div>
+
+      <!-- Roteiros de Pitch -->
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="glass-panel rounded-2xl p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-display font-bold text-lg text-gold-400">Pitch para Gestores de Cemitérios</h3>
+            <button onclick="copiarTexto(this)" data-copy="Olá, [Nome]! Tudo bem? Aqui é [Seu Nome], especialista de negócios do The Rock Guardian, uma iniciativa da MultiArena. Criamos uma plataforma gratuita para as famílias localizarem túmulos no mapa, criarem memoriais com QR Code e contratarem limpeza, flores e manutenção à distância — tudo com foto de antes e depois. Para o cemitério, o ganho é imediato: vocês recebem o mapa digital e o banco de dados organizado, acabam com o problema de plaquinhas sumidas e ainda passam a receber uma parte de cada serviço contratado e de cada doação feita pelas famílias. Podemos agendar 10 minutos esta semana para eu te mostrar como o seu cemitério pode ser um dos primeiros parceiros?" class="text-xs px-3 py-1 rounded-lg bg-navy-900 hover:bg-navy-700 border border-white/15 text-slate-200 transition">
+              Copiar
+            </button>
+          </div>
+          <p class="text-sm text-slate-200 leading-relaxed bg-navy-950/70 p-4 rounded-xl border border-white/5">
+            “Olá, [Nome]! Tudo bem? Aqui é [Seu Nome], especialista de negócios do <strong>The Rock Guardian</strong>, uma iniciativa da MultiArena.<br/><br/>
+            Criamos uma plataforma gratuita para as famílias localizarem túmulos no mapa, criarem memoriais com QR Code e contratarem limpeza, flores e manutenção à distância — tudo com foto de antes e depois.<br/><br/>
+            Para o cemitério, o ganho é imediato: vocês recebem o mapa digital e o banco de dados organizado, acabam com o problema de plaquinhas sumidas e ainda passam a receber uma parte de cada serviço contratado e de cada doação feita pelas famílias.<br/><br/>
+            Podemos agendar 10 minutos esta semana para eu te mostrar como o seu cemitério pode ser um dos primeiros parceiros?”
+          </p>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-display font-bold text-lg text-gold-400">Pitch para Prestadores de Serviço</h3>
+            <button onclick="copiarTexto(this)" data-copy="Olá, [Nome]! Tudo bem? Vi que você trabalha com [especialidade] e queria te apresentar o The Rock Guardian. É um aplicativo onde famílias que moram longe pedem limpeza, jardinagem, flores, pintura e reformas de túmulos direto pelo celular. Em vez de você ficar procurando cliente na porta do cemitério, os pedidos chegam organizados para você na sua região. Você aceita o serviço, executa, envia a foto de antes e depois pelo app e recebe o pagamento garantido assim que a família aprova. Quer deixar seu cadastro pré-aprovado para receber os primeiros chamados aí na sua cidade?" class="text-xs px-3 py-1 rounded-lg bg-navy-900 hover:bg-navy-700 border border-white/15 text-slate-200 transition">
+              Copiar
+            </button>
+          </div>
+          <p class="text-sm text-slate-200 leading-relaxed bg-navy-950/70 p-4 rounded-xl border border-white/5">
+            “Olá, [Nome]! Tudo bem? Vi que você trabalha com <strong>[especialidade]</strong> e queria te apresentar o <strong>The Rock Guardian</strong>.<br/><br/>
+            É um aplicativo onde famílias que moram longe pedem limpeza, jardinagem, flores, pintura e reformas de túmulos direto pelo celular. Em vez de você ficar procurando cliente na porta do cemitério, os pedidos chegam organizados para você na sua região.<br/><br/>
+            Você aceita o serviço, executa, envia a foto de antes e depois pelo app e recebe o pagamento garantido assim que a família aprova.<br/><br/>
+            Quer deixar seu cadastro pré-aprovado para receber os primeiros chamados aí na sua cidade?”
+          </p>
+        </div>
+      </div>
+
+      <!-- Perguntas de Diagnóstico -->
+      <div class="glass-panel rounded-2xl p-6">
+        <h3 class="font-display font-bold text-lg text-white mb-4">Perguntas de Diagnóstico (Ouvir Antes de Apresentar)</h3>
+        <div class="grid sm:grid-cols-2 gap-4 text-sm">
+          <div class="bg-navy-950/70 p-4 rounded-xl border border-white/5">
+            <span class="text-gold-400 font-bold block mb-1">Organização e registro</span>
+            <p class="text-slate-300">“Hoje, quando uma família chega procurando um túmulo antigo ou uma plaquinha sumiu, qual é o caminho mais rápido para vocês encontrarem a localização exata?”</p>
+          </div>
+          <div class="bg-navy-950/70 p-4 rounded-xl border border-white/5">
+            <span class="text-gold-400 font-bold block mb-1">Atendimento à distância</span>
+            <p class="text-slate-300">“Vocês recebem muitos pedidos de famílias que moram em outras cidades pedindo informação, limpeza, flores ou manutenção?”</p>
+          </div>
+          <div class="bg-navy-950/70 p-4 rounded-xl border border-white/5">
+            <span class="text-gold-400 font-bold block mb-1">Manutenção e prestadores</span>
+            <p class="text-slate-300">“Como funciona hoje o serviço de limpeza, jardinagem, pintura ou marmoraria dentro do cemitério? É feito por equipe própria, terceirizados ou prestadores avulsos?”</p>
+          </div>
+          <div class="bg-navy-950/70 p-4 rounded-xl border border-white/5">
+            <span class="text-gold-400 font-bold block mb-1">Receitas e melhorias</span>
+            <p class="text-slate-300">“Quais são hoje as maiores necessidades de melhoria física ou de organização do espaço que vocês gostariam de viabilizar?”</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Objeções -->
+      <div class="glass-panel rounded-2xl p-6">
+        <h3 class="font-display font-bold text-lg text-white mb-4">Respostas às Principais Objeções</h3>
+        <div class="space-y-3 text-sm">
+          <details class="bg-navy-950/75 rounded-xl border border-white/10 p-4" open>
+            <summary class="font-bold text-gold-400 cursor-pointer">1. “Já temos nosso controle interno / planilha / livro de registros.”</summary>
+            <p class="text-slate-300 mt-2 leading-relaxed">“Que ótimo que vocês já têm uma base! O The Rock Guardian não vem para bagunçar o que já funciona — ele transforma o cadastro em mapa digital acessível para a família e para a gestão, reduzindo atendimento manual no balcão e evitando conflitos quando alguém não encontra o local exato.”</p>
+          </details>
+          <details class="bg-navy-950/75 rounded-xl border border-white/10 p-4">
+            <summary class="font-bold text-gold-400 cursor-pointer">2. “Não temos tempo ou equipe para alimentar um sistema novo.”</summary>
+            <p class="text-slate-300 mt-2 leading-relaxed">“A ideia é justamente aliviar a rotina, não criar mais trabalho. A estrutura de organização e implantação é pensada para ser simples, e o próprio fluxo do aplicativo ajuda a manter as informações organizadas e a conectar quem precisa do serviço a quem executa.”</p>
+          </details>
+          <details class="bg-navy-950/75 rounded-xl border border-white/10 p-4">
+            <summary class="font-bold text-gold-400 cursor-pointer">3. “E se o serviço não for bem feito ou der dor de cabeça para o cemitério?”</summary>
+            <p class="text-slate-300 mt-2 leading-relaxed">“Esse é um ponto essencial. No modelo do The Rock Guardian, o serviço tem registro com foto de antes e depois e aprovação da família, o que dá transparência para quem pede e segurança para quem administra o espaço.”</p>
+          </details>
+          <details class="bg-navy-950/75 rounded-xl border border-white/10 p-4">
+            <summary class="font-bold text-gold-400 cursor-pointer">4. “Como isso gera retorno financeiro de verdade?”</summary>
+            <p class="text-slate-300 mt-2 leading-relaxed">“A família usa gratuitamente para localizar o jazigo, acessar o memorial e pedir serviços ou fazer doações. A partir da movimentação na plataforma — como serviços realizados e doações destinadas ao cemitério — existe participação prevista para o cemitério, criando uma fonte adicional de receita ligada ao cuidado do próprio espaço.”</p>
+          </details>
+          <details class="bg-navy-950/75 rounded-xl border border-white/10 p-4">
+            <summary class="font-bold text-gold-400 cursor-pointer">5. “Preciso pensar / falar com a diretoria ou com os sócios.”</summary>
+            <p class="text-slate-300 mt-2 leading-relaxed">“Claro, faz todo sentido. Posso te deixar um resumo direto com os pontos principais e combinarmos um retorno rápido na [dia da semana] para tirar qualquer dúvida da diretoria?”</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RECEPÇÃO & ATENDENTE TELEFONISTA -->
+    <section data-role="todos atendimento" class="searchable glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
+      <div>
+        <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Linha de Frente</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">📞 Recepção & Atendente Telefonista</h2>
+      </div>
+
+      <p class="text-slate-300 text-sm leading-relaxed">
+        Quem atende o telefone ou recebe visitantes na porta é o primeiro rosto do respeito e da acolhida. Use frases calmas, claras e empáticas — nunca apressadas ou frias.
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-4 text-sm">
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <h3 class="font-display font-bold text-gold-400 mb-2">Atendimento Telefônico Inicial</h3>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            “Bom dia/boa tarde! MultiArena / The Rock Guardian, [Seu Nome] falando. Como posso ajudar você hoje?”
+          </p>
+        </div>
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <h3 class="font-display font-bold text-gold-400 mb-2">Quando Família Liga</h3>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            “O The Rock Guardian ajuda famílias a encontrarem túmulos no mapa, criarem memoriais com QR Code e pedirem serviços com foto de antes e depois. O acesso para a família é gratuito. Posso anotar seu nome e o que você procura?”
+          </p>
+        </div>
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <h3 class="font-display font-bold text-gold-400 mb-2">Quando Cemitério ou Prestador Liga</h3>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            “Que ótimo falar com você! Nosso especialista de negócios está organizando as parcerias do projeto. Vou anotar seu contato e o nome do seu cemitério ou serviço para retornar com prioridade.”
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROGRAMAÇÃO & PRODUTO -->
+    <section data-role="todos programacao" class="searchable glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
+      <div>
+        <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Tecnologia & Experiência</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">💻 Programação & Produto</h2>
+      </div>
+
+      <p class="text-slate-300 text-sm leading-relaxed">
+        Cada regra de negócio existe para reduzir atrito e gerar confiança emocional e financeira nas três pontas do sistema:
+      </p>
+
+      <div class="grid md:grid-cols-2 gap-4 text-sm">
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10 space-y-2">
+          <h3 class="font-display font-bold text-gold-400">Fluxo & Telas Essenciais</h3>
+          <ul class="text-slate-300 text-xs space-y-1.5 list-disc pl-4">
+            <li><strong>Busca & Mapa:</strong> pesquisa por nome do falecido, nome da mãe e data de nascimento, exibindo quadra e túmulo no mapa.</li>
+            <li><strong>Memorial com QR Code:</strong> página de homenagem com fotos, vídeos, histórico do jazigo e compartilhamento.</li>
+            <li><strong>Serviços & Aprovação:</strong> envio obrigatório de foto de <em>antes e depois</em>; liberação do pagamento vinculada à aprovação da família.</li>
+          </ul>
+        </div>
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10 space-y-2">
+          <h3 class="font-display font-bold text-gold-400">Regras Críticas & Mobile-First</h3>
+          <ul class="text-slate-300 text-xs space-y-1.5 list-disc pl-4">
+            <li><strong>Doações:</strong> transparência explícita de <strong>90% para o cemitério</strong> e <strong>10% para manutenção do sistema</strong>.</li>
+            <li><strong>Performance em celular:</strong> carregamento rápido, botões grandes, textos curtos e linguagem humana (sem frieza).</li>
+            <li><strong>Privacidade e respeito:</strong> dados sensíveis e conteúdos memoriais tratados com cuidado e segurança.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OFFICE BOY & OPERAÇÃO EM CAMPO -->
+    <section data-role="todos campo" class="searchable glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
+      <div>
+        <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Operação & Presença</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">📦 Office Boy & Operação em Campo</h2>
+      </div>
+
+      <p class="text-slate-300 text-sm leading-relaxed">
+        Nas entregas, coletas de documentos, visitas a cemitérios, cartórios, floriculturas ou marmorarias, o <strong class="text-white">office boy</strong> representa a seriedade da MultiArena e do The Rock Guardian na rua.
+      </p>
+
+      <ul class="grid sm:grid-cols-2 gap-3.5 text-xs sm:text-sm text-slate-200">
+        <li class="bg-navy-950/75 p-4 rounded-xl border border-white/10">
+          <strong class="text-gold-400 block mb-1">Postura e Respeito</strong>
+          Manter tom sereno, discreto e educado em cemitérios, capelas, administrações e comércios parceiros.
+        </li>
+        <li class="bg-navy-950/75 p-4 rounded-xl border border-white/10">
+          <strong class="text-gold-400 block mb-1">Pontualidade e Conferência</strong>
+          Conferir protocolos, envelopes, materiais e confirmações antes de sair e registrar entrega na volta.
+        </li>
+        <li class="bg-navy-950/75 p-4 rounded-xl border border-white/10">
+          <strong class="text-gold-400 block mb-1">Cuidado com Materiais e Fotos</strong>
+          Tratar placas, QR Codes, materiais impressos e registros visuais com higiene e zelo — como pede a essência do Guardião da Rocha.
+        </li>
+        <li class="bg-navy-950/75 p-4 rounded-xl border border-white/10">
+          <strong class="text-gold-400 block mb-1">Comunicação Rápida</strong>
+          Avisar imediatamente o escritório em caso de imprevisto, trânsito ou necessidade de retorno ao local.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 5. DIRETORIA & ESTRATÉGIA -->
+    <section data-role="todos diretoria" class="searchable glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
+      <div>
+        <span class="text-gold-500 font-display font-bold text-xs uppercase tracking-widest">Governança & Expansão</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl mt-1">🏛️ Diretoria & Estratégia</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 text-sm">
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <h3 class="font-display font-bold text-gold-400 mb-1.5">Assinatura MultiArena</h3>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            O projeto nasce sob a chancela da MultiArena, reforçando credibilidade institucional na negociação com cemitérios e parceiros locais.
+          </p>
+        </div>
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <h3 class="font-display font-bold text-gold-400 mb-1.5">Crescimento a Três Lados</h3>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Sem famílias não há demanda; sem cemitérios não há mapa e base; sem prestadores não há execução. O especialista de negócios destrava a base local.
+          </p>
+        </div>
+        <div class="bg-navy-950/75 rounded-2xl p-4 border border-white/10">
+          <h3 class="font-display font-bold text-gold-400 mb-1.5">Janela Pré-Lançamento</h3>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Esta fase serve para validar roteiros, cadastrar os primeiros parceiros/prestadores e treinar toda a equipe antes da abertura pública ampla.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKLIST RÁPIDO: NA PONTA DA LÍNGUA -->
+    <section data-role="todos vendas atendimento programacao campo diretoria" class="searchable glass-panel rounded-2xl p-6 sm:p-8">
+      <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white mb-4">
+        ⚡ Teste Rápido: Todo Mundo Sabe Responder?
+      </h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
+        <div class="bg-navy-950/80 p-4 rounded-xl border border-gold-500/20">
+          <p class="font-bold text-gold-400 mb-1">P: Quanto custa para a família buscar túmulo e criar memorial?</p>
+          <p class="text-slate-300">R: É gratuito para a família; ela só paga se contratar um serviço ou fizer uma doação opcional.</p>
+        </div>
+        <div class="bg-navy-950/80 p-4 rounded-xl border border-gold-500/20">
+          <p class="font-bold text-gold-400 mb-1">P: Como a família tem certeza de que o serviço foi feito?</p>
+          <p class="text-slate-300">R: Recebe foto de antes e depois e o pagamento ao prestador só é liberado após a aprovação.</p>
+        </div>
+        <div class="bg-navy-950/80 p-4 rounded-xl border border-gold-500/20">
+          <p class="font-bold text-gold-400 mb-1">P: Como funciona a divisão das doações?</p>
+          <p class="text-slate-300">R: 90% vão direto para o cemitério escolhido e 10% mantêm o sistema funcionando.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-white/10 py-8 text-center text-xs text-slate-400">
+    Documento Interno de Treinamento • The Rock Guardian (MultiArena) • Atualize sempre que novas regras forem definidas.
+  </footer>
+
+  <script>
+    let funcaoAtual = 'todos';
+
+    function selecionarFuncao(role) {
+      funcaoAtual = role;
+      document.querySelectorAll('.role-btn').forEach(btn => {
+        const ativo = btn.dataset.role === role;
+        btn.classList.toggle('bg-gold-500', ativo);
+        btn.classList.toggle('text-navy-950', ativo);
+        btn.classList.toggle('bg-navy-800', !ativo);
+        btn.classList.toggle('text-slate-300', !ativo);
+      });
+      filtrarConteudo();
+    }
+
+    function filtrarConteudo() {
+      const termo = document.getElementById('filtro-busca').value.trim().toLowerCase();
+      document.querySelectorAll('.searchable').forEach(sec => {
+        const roles = (sec.dataset.role || '').split(' ');
+        const bateFuncao = funcaoAtual === 'todos' || roles.includes(funcaoAtual);
+        const bateTexto = !termo || sec.innerText.toLowerCase().includes(termo);
+        sec.classList.toggle('hidden', !(bateFuncao && bateTexto));
+      });
+    }
+
+    function copiarTexto(btn) {
+      const texto = btn.dataset.copy;
+      navigator.clipboard.writeText(texto).then(() => {
+        const original = btn.textContent;
+        btn.textContent = 'Copiado!';
+        setTimeout(() => { btn.textContent = original; }, 1600);
+      });
+    }
+  </script>
+</body>
+</html>
