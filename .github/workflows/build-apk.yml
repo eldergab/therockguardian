@@ -35,6 +35,9 @@ jobs:
       - name: Gerar as pastas de plataforma (android)
         run: flutter create --platforms=android --org br.com.therockguardian --project-name the_rock_guardian_provider .
 
+      - name: Remover teste de exemplo (referencia a classe MyApp, que este app não tem)
+        run: rm -rf test
+
       - name: Permissões do Android (internet, GPS, câmera, abrir mapa)
         run: |
           python3 - <<'PY'
@@ -60,7 +63,13 @@ jobs:
       - run: flutter pub get
 
       - name: Análise do código (falha só em erros)
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.txt 2>&1
+          code=$?
+          cat analyze.txt
+          grep -E '^\s*(error|warning)' analyze.txt | head -40 | while IFS= read -r line; do echo "::error title=analyze::$line"; done
+          exit $code
 
       - name: Compilar APK
         run: flutter build apk --release --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
