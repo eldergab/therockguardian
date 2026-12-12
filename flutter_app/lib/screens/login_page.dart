@@ -46,7 +46,7 @@ class _LoginPageState extends State<LoginPage> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.shield_outlined, size: 64, color: Color(0xffe8bd43)),
+                  Image.asset('assets/mascote.png', width: 150, height: 150),
                   const SizedBox(height: 12),
                   const Text('THE ROCK GUARDIAN', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                   const Text('Área do prestador'),

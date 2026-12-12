@@ -27,6 +27,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   final AudioPlayer _player = AudioPlayer();
   final Set<String> _seenOffers = {};
   bool _offersInitialized = false;
+  String? offersError;
 
   bool get available => profile?['available'] == true;
   bool get approved => profile?['approval_status'] == 'approved';
@@ -103,7 +104,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         ..addAll(ids);
       if (_offersInitialized && fresh.isNotEmpty) _alertNewOffer(fresh.length);
       _offersInitialized = true;
+      offersError = null;
     } on ApiException catch (e) {
+      offersError = e.message;
       if (!silent) _snack(e.message);
     }
     if (mounted) setState(() {});
@@ -170,6 +173,30 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     } on ApiException catch (e) {
       _snack(e.message);
       _loadOffers(silent: true);
+    }
+  }
+
+  Future<void> _diagnose() async {
+    try {
+      final d = await Api.get('/provider/offers-diagnostic');
+      final msgs = ((d['messages'] as List?) ?? []).map((e) => e.toString()).toList();
+      if (!mounted) return;
+      await showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Por que não vejo ofertas?'),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [for (final m in msgs) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('• $m'))],
+            ),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Fechar'))],
+        ),
+      );
+    } on ApiException catch (e) {
+      _snack(e.message);
     }
   }
 
@@ -247,11 +274,28 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       );
 
   Widget _offersTab() {
-    if (!available) return const Center(child: Text('Fique disponível para ver ofertas.'));
+    if (!available) {
+      return Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Fique disponível para ver ofertas.'),
+          const SizedBox(height: 12),
+          OutlinedButton(onPressed: _diagnose, child: const Text('Por que não vejo ofertas?')),
+        ]),
+      );
+    }
     return RefreshIndicator(
       onRefresh: () => _loadOffers(),
       child: offers.isEmpty
-          ? ListView(children: const [Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Nenhuma oferta na sua região no momento.')))])
+          ? ListView(children: [
+              Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(children: [
+                  Text(offersError ?? 'Nenhuma oferta na sua região no momento.', textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  FilledButton.tonal(onPressed: _diagnose, child: const Text('Por que não vejo ofertas?')),
+                ]),
+              )
+            ])
           : ListView.builder(
               itemCount: offers.length,
               itemBuilder: (_, i) {

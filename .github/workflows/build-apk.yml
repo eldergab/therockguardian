@@ -64,6 +64,9 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Ícone do app (mascote)
+        run: dart run flutter_launcher_icons
+
       - name: Análise do código (falha só em erros)
         run: |
           set +e
