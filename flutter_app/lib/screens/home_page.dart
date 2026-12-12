@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 import '../api.dart';
 import 'login_page.dart';
 import 'order_page.dart';
@@ -20,6 +23,10 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   bool loading = true;
   String? error;
   Timer? timer;
+  Timer? offersTimer;
+  final AudioPlayer _player = AudioPlayer();
+  final Set<String> _seenOffers = {};
+  bool _offersInitialized = false;
 
   bool get available => profile?['available'] == true;
   bool get approved => profile?['approval_status'] == 'approved';
@@ -34,11 +41,18 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       if (!mounted || !available) return;
       await updateLocation(silent: true);
     });
+    // Busca ofertas novas com mais frequência para avisar logo (som + vibração).
+    offersTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (mounted && available) _loadOffers(silent: true);
+    });
   }
 
   @override
   void dispose() {
     timer?.cancel();
+    offersTimer?.cancel();
+    _player.dispose();
+    WakelockPlus.disable();
     tabs.dispose();
     super.dispose();
   }
@@ -53,6 +67,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       final o = await Api.get('/provider/orders');
       orders = (o['data'] as List?) ?? [];
       earnings = Map<String, dynamic>.from(await Api.get('/provider/earnings'));
+      WakelockPlus.toggle(enable: available);
       await _loadOffers(silent: true);
     } on ApiException catch (e) {
       if (e.status == 401) return _logout();
@@ -62,14 +77,32 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     }
   }
 
+  Future<void> _alertNewOffer(int n) async {
+    _snack(n == 1 ? 'Nova oferta de serviço na sua região!' : '$n novas ofertas de serviço na sua região!');
+    try {
+      await HapticFeedback.vibrate();
+      await _player.stop();
+      await _player.play(AssetSource('alert.wav'));
+    } catch (_) {}
+  }
+
   Future<void> _loadOffers({bool silent = false}) async {
     if (!available) {
       offers = [];
+      _seenOffers.clear();
+      _offersInitialized = false;
       return;
     }
     try {
       final r = await Api.get('/provider/offers');
       offers = r is List ? r : [];
+      final ids = offers.map((o) => o['id'].toString()).toSet();
+      final fresh = ids.difference(_seenOffers);
+      _seenOffers
+        ..clear()
+        ..addAll(ids);
+      if (_offersInitialized && fresh.isNotEmpty) _alertNewOffer(fresh.length);
+      _offersInitialized = true;
     } on ApiException catch (e) {
       if (!silent) _snack(e.message);
     }
@@ -101,6 +134,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         body['accuracy'] = pos.accuracy;
       }
       profile = Map<String, dynamic>.from(await Api.post('/provider/availability', body));
+      WakelockPlus.toggle(enable: available);
       await _loadOffers();
       if (mounted) setState(() {});
     } on ApiException catch (e) {
@@ -197,7 +231,16 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             if (available)
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(onPressed: updateLocation, icon: const Icon(Icons.my_location), label: const Text('Atualizar minha localização')),
+                child: Wrap(spacing: 8, children: [
+                  TextButton.icon(onPressed: updateLocation, icon: const Icon(Icons.my_location), label: const Text('Atualizar localização')),
+                  TextButton.icon(onPressed: () => _alertNewOffer(1), icon: const Icon(Icons.volume_up), label: const Text('Testar alerta')),
+                ]),
+              ),
+            if (available)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: Text('Mantenha o app aberto e o volume de mídia ligado para ouvir o alerta de novas ofertas.',
+                    style: TextStyle(fontSize: 12, color: Colors.white60)),
               ),
           ]),
         ),
