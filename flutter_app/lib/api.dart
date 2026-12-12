@@ -74,6 +74,15 @@ class Api {
     }
   }
 
+  static Future<dynamic> delete(String path) async {
+    try {
+      final res = await http.delete(Uri.parse('$apiBase$path'), headers: await _headers()).timeout(const Duration(seconds: 20));
+      return _decode(res);
+    } on SocketException {
+      throw ApiException('Sem conexão com o servidor.');
+    }
+  }
+
   /// Envio de foto (multipart).
   static Future<dynamic> upload(String path, Map<String, String> fields, String fileField, String filePath) async {
     try {
@@ -96,6 +105,8 @@ String brl(dynamic v) {
 }
 
 const orderStatusLabels = {
+  'quoting': 'Recebendo propostas',
+  'pending_payment': 'Aguardando pagamento da família',
   'searching_provider': 'Aguardando prestador',
   'provider_assigned': 'Aceita — saia para o local',
   'en_route': 'A caminho',

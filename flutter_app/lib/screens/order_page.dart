@@ -108,10 +108,12 @@ class _OrderPageState extends State<OrderPage> {
             : error != null
                 ? Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(error!)))
                 : ListView(padding: const EdgeInsets.all(16), children: [
-                    Text(order?['service']?['name'] ?? 'Serviço', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    Text(((order?['items'] as List?) ?? []).map((e) => e['name'].toString()).join(', '), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Chip(label: Text(orderStatusLabels[status] ?? status)),
                     const SizedBox(height: 8),
+                    for (final i in ((order?['items'] as List?) ?? []))
+                      _info(i['name'].toString(), i['details']),
                     _info('Memorial', order?['memorial']?['deceased_name']),
                     _info('Quadra / jazigo', '${order?['memorial']?['block_reference'] ?? '—'} / ${order?['memorial']?['lot_reference'] ?? '—'}'),
                     _info('Referências', order?['memorial']?['location_notes']),

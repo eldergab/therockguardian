@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../api.dart';
 import 'login_page.dart';
 import 'order_page.dart';
+import 'request_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -15,11 +16,14 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin {
-  late final TabController tabs = TabController(length: 3, vsync: this);
+  late final TabController tabs = TabController(length: 4, vsync: this);
   Map<String, dynamic>? profile;
   Map<String, dynamic>? earnings;
   List offers = [];
   List orders = [];
+  List proposals = [];
+  final Set<String> _seenAssigned = {};
+  bool _assignedInit = false;
   bool loading = true;
   String? error;
   Timer? timer;
@@ -44,7 +48,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     });
     // Busca ofertas novas com mais frequência para avisar logo (som + vibração).
     offersTimer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted && available) _loadOffers(silent: true);
+      if (!mounted) return;
+      if (available) _loadOffers(silent: true);
+      _loadOrders(silent: true);
     });
   }
 
@@ -65,8 +71,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     });
     try {
       profile = Map<String, dynamic>.from(await Api.get('/provider/profile'));
-      final o = await Api.get('/provider/orders');
-      orders = (o['data'] as List?) ?? [];
+      await _loadOrders(silent: true);
       earnings = Map<String, dynamic>.from(await Api.get('/provider/earnings'));
       WakelockPlus.toggle(enable: available);
       await _loadOffers(silent: true);
@@ -78,8 +83,31 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     }
   }
 
-  Future<void> _alertNewOffer(int n) async {
-    _snack(n == 1 ? 'Nova oferta de serviço na sua região!' : '$n novas ofertas de serviço na sua região!');
+  /// Carrega minhas ordens e propostas; avisa (som) quando uma proposta é aceita e paga.
+  Future<void> _loadOrders({bool silent = false}) async {
+    try {
+      final o = await Api.get('/provider/orders');
+      orders = (o['data'] as List?) ?? [];
+      final p = await Api.get('/provider/proposals');
+      proposals = p is List ? p : [];
+      final assigned = orders.where((x) => x['status'] == 'provider_assigned').map((x) => x['id'].toString()).toSet();
+      final fresh = assigned.difference(_seenAssigned);
+      _seenAssigned
+        ..clear()
+        ..addAll(assigned);
+      if (_assignedInit && fresh.isNotEmpty) _alert('Sua proposta foi escolhida e o pagamento confirmado! Pode executar o serviço.');
+      _assignedInit = true;
+    } on ApiException catch (e) {
+      if (!silent) _snack(e.message);
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _alertNewOffer(int n) =>
+      _alert(n == 1 ? 'Novo pedido de serviço na sua região!' : '$n novos pedidos de serviço na sua região!');
+
+  Future<void> _alert(String message) async {
+    _snack(message);
     try {
       await HapticFeedback.vibrate();
       await _player.stop();
@@ -159,21 +187,10 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     }
   }
 
-  Future<void> accept(Map o) async {
-    try {
-      final pos = await _position();
-      if (pos == null) return;
-      await Api.post('/provider/availability',
-          {'available': true, 'latitude': pos.latitude, 'longitude': pos.longitude, 'accuracy': pos.accuracy});
-      await Api.post('/provider/orders/${o['id']}/accept');
-      await refresh();
-      if (!mounted) return;
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => OrderPage(orderId: o['id'])));
-      refresh();
-    } on ApiException catch (e) {
-      _snack(e.message);
-      _loadOffers(silent: true);
-    }
+  Future<void> openRequest(Map o) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => RequestPage(order: Map<String, dynamic>.from(o))));
+    await _loadOffers(silent: true);
+    await _loadOrders(silent: true);
   }
 
   Future<void> _diagnose() async {
@@ -184,7 +201,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       await showDialog(
         context: context,
         builder: (_) => AlertDialog(
-          title: const Text('Por que não vejo ofertas?'),
+          title: const Text('Por que não vejo pedidos?'),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -221,7 +238,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             IconButton(onPressed: refresh, icon: const Icon(Icons.refresh)),
             IconButton(onPressed: _logout, icon: const Icon(Icons.logout)),
           ],
-          bottom: TabBar(controller: tabs, tabs: const [Tab(text: 'Ofertas'), Tab(text: 'Minhas ordens'), Tab(text: 'Ganhos')]),
+          bottom: TabBar(controller: tabs, isScrollable: true, tabs: const [Tab(text: 'Pedidos'), Tab(text: 'Propostas'), Tab(text: 'Minhas ordens'), Tab(text: 'Ganhos')]),
         ),
         body: loading && profile == null
             ? const Center(child: CircularProgressIndicator())
@@ -233,7 +250,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   ])))
                 : Column(children: [
                     _statusCard(),
-                    Expanded(child: TabBarView(controller: tabs, children: [_offersTab(), _ordersTab(), _earningsTab()])),
+                    Expanded(child: TabBarView(controller: tabs, children: [_offersTab(), _proposalsTab(), _ordersTab(), _earningsTab()])),
                   ]),
       );
 
@@ -245,12 +262,12 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             if (!approved)
               const Padding(
                 padding: EdgeInsets.only(top: 8),
-                child: Text('Seu cadastro ainda não foi aprovado pela equipe. Você poderá receber ofertas após a aprovação.',
+                child: Text('Seu cadastro ainda não foi aprovado pela equipe. Você poderá ver pedidos e enviar propostas após a aprovação.',
                     style: TextStyle(color: Colors.amber)),
               ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(available ? 'Disponível para ofertas' : 'Indisponível'),
+              title: Text(available ? 'Disponível para pedidos' : 'Indisponível'),
               subtitle: Text(profile?['last_latitude'] != null ? 'Raio de atuação: ${profile?['coverage_radius_km']} km' : 'Localização ainda não enviada'),
               value: available,
               onChanged: approved ? setAvailability : null,
@@ -266,7 +283,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             if (available)
               const Padding(
                 padding: EdgeInsets.only(bottom: 8),
-                child: Text('Mantenha o app aberto e o volume de mídia ligado para ouvir o alerta de novas ofertas.',
+                child: Text('Mantenha o app aberto e o volume de mídia ligado para ouvir o alerta de novos pedidos.',
                     style: TextStyle(fontSize: 12, color: Colors.white60)),
               ),
           ]),
@@ -277,9 +294,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     if (!available) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('Fique disponível para ver ofertas.'),
+          const Text('Fique disponível para ver pedidos de serviço.'),
           const SizedBox(height: 12),
-          OutlinedButton(onPressed: _diagnose, child: const Text('Por que não vejo ofertas?')),
+          OutlinedButton(onPressed: _diagnose, child: const Text('Por que não vejo pedidos?')),
         ]),
       );
     }
@@ -290,9 +307,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               Padding(
                 padding: const EdgeInsets.all(32),
                 child: Column(children: [
-                  Text(offersError ?? 'Nenhuma oferta na sua região no momento.', textAlign: TextAlign.center),
+                  Text(offersError ?? 'Nenhum pedido aberto na sua região no momento.', textAlign: TextAlign.center),
                   const SizedBox(height: 16),
-                  FilledButton.tonal(onPressed: _diagnose, child: const Text('Por que não vejo ofertas?')),
+                  FilledButton.tonal(onPressed: _diagnose, child: const Text('Por que não vejo pedidos?')),
                 ]),
               )
             ])
@@ -300,36 +317,66 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               itemCount: offers.length,
               itemBuilder: (_, i) {
                 final o = offers[i] as Map;
+                final items = ((o['items'] as List?) ?? []).map((e) => e['name'].toString()).join(', ');
+                final mine = o['my_proposal'] != null;
+                final count = o['proposals_count'] ?? 0;
                 return Card(
                   margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(o['service']?['name'] ?? 'Serviço', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 4),
-                      Text('${o['cemetery']?['name'] ?? ''} — ${o['cemetery']?['city'] ?? ''}'),
-                      Text('${o['distance_km']} km de você'),
-                      const SizedBox(height: 4),
-                      Text('Você recebe ${brl(o['provider_amount'])}', style: const TextStyle(color: Color(0xffe8bd43), fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
-                      Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: () => accept(o), child: const Text('Aceitar'))),
-                    ]),
+                  child: InkWell(
+                    onTap: () => openRequest(o),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(items.isEmpty ? 'Serviço' : items, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        Text('${o['cemetery']?['name'] ?? ''} — ${o['cemetery']?['city'] ?? ''}'),
+                        Text('${o['distance_km']} km de você · $count proposta(s) recebida(s)'),
+                        const SizedBox(height: 8),
+                        Row(children: [
+                          if (mine) const Chip(label: Text('Você já enviou proposta'), visualDensity: VisualDensity.compact),
+                          const Spacer(),
+                          FilledButton(onPressed: () => openRequest(o), child: Text(mine ? 'Ver / alterar proposta' : 'Ver e propor')),
+                        ]),
+                      ]),
+                    ),
                   ),
                 );
               }),
     );
   }
 
+  Widget _proposalsTab() => RefreshIndicator(
+        onRefresh: () => _loadOrders(),
+        child: proposals.isEmpty
+            ? ListView(children: const [Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Você ainda não enviou nenhuma proposta.')))])
+            : ListView.builder(
+                itemCount: proposals.length,
+                itemBuilder: (_, i) {
+                  final p = proposals[i] as Map;
+                  final o = (p['order'] as Map?) ?? {};
+                  final items = ((o['items'] as List?) ?? []).map((e) => e['name'].toString()).join(', ');
+                  final total = (double.tryParse('${p['labor_amount']}') ?? 0) + (double.tryParse('${p['material_amount']}') ?? 0);
+                  return Card(
+                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    child: ListTile(
+                      title: Text(items.isEmpty ? 'Serviço' : items),
+                      subtitle: Text('${o['cemetery']?['name'] ?? ''}\nSua proposta: ${brl(total)} (mão de obra + material)\n${p['status_label'] ?? ''}'),
+                      isThreeLine: true,
+                    ),
+                  );
+                }),
+      );
+
   Widget _ordersTab() => RefreshIndicator(
         onRefresh: refresh,
         child: orders.isEmpty
-            ? ListView(children: const [Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Você ainda não aceitou nenhuma ordem.')))])
+            ? ListView(children: const [Padding(padding: EdgeInsets.all(32), child: Center(child: Text('Quando a família escolher sua proposta e pagar, a ordem aparece aqui.')))])
             : ListView.builder(
                 itemCount: orders.length,
                 itemBuilder: (_, i) {
                   final o = orders[i] as Map;
                   return ListTile(
-                    title: Text('${o['service']?['name'] ?? 'Serviço'} — ${o['memorial']?['deceased_name'] ?? ''}'),
+                    title: Text('${((o['items'] as List?) ?? []).map((e) => e['name'].toString()).join(', ')} — ${o['memorial']?['deceased_name'] ?? ''}'),
                     subtitle: Text('${o['cemetery']?['name'] ?? ''}\n${orderStatusLabels[o['status']] ?? o['status']}'),
                     isThreeLine: true,
                     trailing: const Icon(Icons.chevron_right),
