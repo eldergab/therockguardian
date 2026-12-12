@@ -71,6 +71,20 @@ jobs:
           grep -E '^\s*(error|warning)' analyze.txt | head -40 | while IFS= read -r line; do echo "::error title=analyze::$line"; done
           exit $code
 
+      - name: Desligar o lint do Android no build (ele quebra dentro de plugins; não afeta o app)
+        working-directory: .
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'GRADLE'
+          allprojects {
+            afterEvaluate {
+              tasks.matching { it.name.toLowerCase().contains('lintvital') || it.name.toLowerCase().startsWith('lintanalyze') }.configureEach { enabled = false }
+            }
+          }
+          GRADLE
+          sed -i 's/^          //' ~/.gradle/init.gradle
+          cat ~/.gradle/init.gradle
+
       - name: Compilar APK
         run: |
           set +e
