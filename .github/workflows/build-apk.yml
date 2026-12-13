@@ -1,21 +1,41 @@
-name: Gerar APK do prestador
+name: Gerar aplicativos (APK)
 
 on:
   workflow_dispatch:      # botão "Run workflow" na aba Actions
   push:
     branches: [main, master]
-    paths: ['flutter_app/**', '.github/workflows/build-apk.yml']
+    paths: ['flutter_app/**', 'client_app/**', '.github/workflows/build-apk.yml']
 
 env:
   API_BASE_URL: https://apps.therockguardian.com.br/api
 
+permissions:
+  contents: write         # necessário para publicar cada build como "Release" (de onde o app baixa a atualização)
+
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: flutter_app
+            slug: prestador
+            project: the_rock_guardian_provider
+            label: Rock Guardian Prestador
+          - dir: client_app
+            slug: cliente
+            project: the_rock_guardian_client
+            label: The Rock Guardian
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      SLUG: ${{ matrix.slug }}
+      LABEL: ${{ matrix.label }}
     defaults:
       run:
-        working-directory: flutter_app
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
 
@@ -33,34 +53,69 @@ jobs:
         run: flutter --version
 
       - name: Gerar as pastas de plataforma (android)
-        run: flutter create --platforms=android --org br.com.therockguardian --project-name the_rock_guardian_provider .
+        run: flutter create --platforms=android --org br.com.therockguardian --project-name ${{ matrix.project }} .
 
-      - name: Remover teste de exemplo (referencia a classe MyApp, que este app não tem)
+      - name: Remover teste de exemplo (referencia uma classe que este app não tem)
         run: rm -rf test
 
-      - name: Permissões do Android (internet, GPS, câmera, abrir mapa)
+      - name: Manifesto do Android (nome, permissões, abrir links)
         run: |
           python3 - <<'PY'
+          import os, re
+          slug = os.environ['SLUG']; label = os.environ['LABEL']
           p = 'android/app/src/main/AndroidManifest.xml'
           s = open(p, encoding='utf-8').read()
-          perms = (
-              '    <uses-permission android:name="android.permission.INTERNET"/>\n'
-              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n'
-              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n'
-              '    <uses-permission android:name="android.permission.CAMERA"/>\n'
-              '    <uses-permission android:name="android.permission.VIBRATE"/>\n'
-              '    <uses-permission android:name="android.permission.WAKE_LOCK"/>\n'
-          )
-          s = s.replace('<application', perms + '    <application', 1) if 'ACCESS_FINE_LOCATION' not in s else s
+          perms = ['INTERNET', 'VIBRATE']
+          if slug == 'prestador':
+              perms += ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'CAMERA', 'WAKE_LOCK']
+          add = ''.join('    <uses-permission android:name="android.permission.%s"/>\n' % x for x in perms if ('android.permission.%s"' % x) not in s)
+          s = s.replace('<application', add + '    <application', 1)
           q = '<queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent></queries>'
-          if q not in s and '<queries>' not in s:
-              s = s.replace('</manifest>', '    ' + q + '\n</manifest>', 1)
+          if '<queries>' in s:
+              s = s.replace('<queries>', '<queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>', 1)
           else:
-              s = s.replace('<queries>', '<queries><intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>', 1) if 'android.intent.action.VIEW"/><data android:scheme="https"' not in s else s
-          s = s.replace('android:label="the_rock_guardian_provider"', 'android:label="Rock Guardian Prestador"')
+              s = s.replace('</manifest>', '    ' + q + '\n</manifest>', 1)
+          s = re.sub(r'android:label="[^"]*"', 'android:label="%s"' % label, s, count=1)
           open(p, 'w', encoding='utf-8').write(s)
           PY
           grep -n "uses-permission\|queries\|android:label" android/app/src/main/AndroidManifest.xml
+
+      - name: Chave de assinatura fixa (permite atualizar o app por cima, sem desinstalar)
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::warning title=assinatura::Sem chave fixa nos Secrets: o APK sai com chave de depuração aleatória e NÃO atualiza por cima do app já instalado (é preciso desinstalar)."
+            exit 0
+          fi
+          echo "$KS_B64" | base64 -d > android/app/upload.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=rockguardian\nstoreFile=upload.jks\n' "$KS_PASS" "$KS_PASS" > android/key.properties
+          python3 - <<'PY'
+          import os
+          kts = 'android/app/build.gradle.kts'; gr = 'android/app/build.gradle'
+          if os.path.exists(kts):
+              s = open(kts).read()
+              if 'java.util.Properties' not in s:
+                  s = 'import java.util.Properties\nimport java.io.FileInputStream\n\n' + s
+              s = s.replace('android {', 'val keystoreProperties = Properties()\nval keystorePropertiesFile = rootProject.file("key.properties")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(FileInputStream(keystorePropertiesFile)) }\n\nandroid {', 1)
+              sign = ('    signingConfigs {\n        create("release") {\n'
+                      '            keyAlias = keystoreProperties["keyAlias"] as String\n'
+                      '            keyPassword = keystoreProperties["keyPassword"] as String\n'
+                      '            storeFile = file(keystoreProperties["storeFile"] as String)\n'
+                      '            storePassword = keystoreProperties["storePassword"] as String\n        }\n    }\n')
+              s = s.replace('    buildTypes {', sign + '    buildTypes {', 1)
+              s = s.replace('signingConfigs.getByName("debug")', 'signingConfigs.getByName("release")')
+              open(kts, 'w').write(s)
+          else:
+              s = open(gr).read()
+              s = s.replace('android {', "def keystoreProperties = new Properties()\ndef keystorePropertiesFile = rootProject.file('key.properties')\nif (keystorePropertiesFile.exists()) { keystorePropertiesFile.withInputStream { keystoreProperties.load(it) } }\n\nandroid {", 1)
+              sign = ("    signingConfigs {\n        release {\n            keyAlias keystoreProperties['keyAlias']\n"
+                      "            keyPassword keystoreProperties['keyPassword']\n"
+                      "            storeFile file(keystoreProperties['storeFile'])\n"
+                      "            storePassword keystoreProperties['storePassword']\n        }\n    }\n")
+              s = s.replace('    buildTypes {', sign + '    buildTypes {', 1)
+              s = s.replace('signingConfig signingConfigs.debug', 'signingConfig signingConfigs.release')
+              open(gr, 'w').write(s)
+          PY
+          echo "Assinatura fixa configurada."
 
       - run: flutter pub get
 
@@ -73,7 +128,7 @@ jobs:
           flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.txt 2>&1
           code=$?
           cat analyze.txt
-          grep -E '^\s*(error|warning)' analyze.txt | head -40 | while IFS= read -r line; do echo "::error title=analyze::$line"; done
+          grep -E '^\s*(error|warning)' analyze.txt | head -40 | while IFS= read -r line; do echo "::error title=analyze-${SLUG}::$line"; done
           exit $code
 
       - name: Desligar o lint do Android no build (ele quebra dentro de plugins; não afeta o app)
@@ -88,22 +143,38 @@ jobs:
           }
           GRADLE
           sed -i 's/^          //' ~/.gradle/init.gradle
-          cat ~/.gradle/init.gradle
 
       - name: Compilar APK
         run: |
           set +e
-          flutter build apk --release --dart-define=API_BASE_URL=${{ env.API_BASE_URL }} > build.txt 2>&1
+          flutter build apk --release --build-number=${{ github.run_number }} --build-name=1.0.${{ github.run_number }} --dart-define=API_BASE_URL=${{ env.API_BASE_URL }} > build.txt 2>&1
           code=$?
-          tail -n 120 build.txt
+          tail -n 60 build.txt
           if [ $code -ne 0 ]; then
-            grep -nE 'What went wrong|error:|Error|FAILURE|Could not|Execution failed|Unresolved|Caused by|requires|minSdk|incompatible|Namespace' build.txt | head -30 | while IFS= read -r line; do echo "::error title=build::${line:0:900}"; done
-            tail -n 15 build.txt | while IFS= read -r line; do echo "::error title=build-tail::${line:0:900}"; done
+            grep -nE 'What went wrong|error:|Error|FAILURE|Could not|Execution failed|Unresolved|Caused by|requires|minSdk|incompatible|Namespace' build.txt | head -30 | while IFS= read -r line; do echo "::error title=build-${SLUG}::${line:0:900}"; done
+            tail -n 15 build.txt | while IFS= read -r line; do echo "::error title=build-tail-${SLUG}::${line:0:900}"; done
           fi
           exit $code
 
+      - name: Impressão digital da assinatura (deve ser SEMPRE a mesma)
+        run: |
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner 2>/dev/null | tail -1)
+          FP=$($AS verify --print-certs build/app/outputs/flutter-apk/app-release.apk 2>/dev/null | grep -i 'certificate SHA-256' | head -1)
+          echo "::notice title=assinatura-${SLUG}::${FP:-indisponivel}"
+          cp build/app/outputs/flutter-apk/app-release.apk rock-guardian-${SLUG}.apk
+
       - uses: actions/upload-artifact@v4
         with:
-          name: rock-guardian-prestador-apk
-          path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+          name: rock-guardian-${{ matrix.slug }}-apk
+          path: ${{ matrix.dir }}/rock-guardian-${{ matrix.slug }}.apk
           retention-days: 30
+
+      - name: Publicar versão (o app procura aqui a atualização)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ matrix.slug }}-v${{ github.run_number }}
+          name: ${{ matrix.label }} v${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: ${{ matrix.dir }}/rock-guardian-${{ matrix.slug }}.apk
+          make_latest: 'false'
+          body: "Versão ${{ github.run_number }} do aplicativo (${{ matrix.label }}). O app instalado avisa e atualiza por cima."

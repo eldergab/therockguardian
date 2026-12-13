@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import '../api.dart';
 import 'login_page.dart';
+import '../updater.dart';
 import 'order_page.dart';
 import 'request_page.dart';
 
@@ -249,6 +250,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                     FilledButton(onPressed: refresh, child: const Text('Tentar novamente')),
                   ])))
                 : Column(children: [
+                    const UpdateBanner(),
                     _statusCard(),
                     Expanded(child: TabBarView(controller: tabs, children: [_offersTab(), _proposalsTab(), _ordersTab(), _earningsTab()])),
                   ]),
