@@ -139,6 +139,8 @@ class _OrderPageState extends State<OrderPage> {
     if (r != null) await run(() => Api.post('/orders/${widget.orderId}/cancel', {'reason': r}), 'Pedido cancelado.');
   }
 
+  String _stars(dynamic v) => List.filled(int.tryParse('$v') ?? 0, '★').join();
+
   Widget _h(String t) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 4), child: Text(t, style: const TextStyle(fontWeight: FontWeight.w800, color: kGold)));
 
   Widget _photoRow(String phase, String label) {
@@ -187,6 +189,7 @@ class _OrderPageState extends State<OrderPage> {
     final w = <Widget>[];
     final provider = o?['provider'];
     final total = brl(o?['total_amount']);
+    final String chosen = proposals.isNotEmpty ? '${(proposals.first as Map)['provider']?['name']}' : 'o prestador';
     if (status == 'quoting') {
       w.add(_h('Propostas recebidas (${proposals.length})'));
       if (proposals.isEmpty) {
@@ -200,7 +203,7 @@ class _OrderPageState extends State<OrderPage> {
       w.add(_h('Falta o pagamento'));
       w.add(AppCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Você escolheu ${proposals.isNotEmpty ? proposals.first['provider']?['name'] : 'o prestador'} por $total.', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text('Você escolheu $chosen por $total.', style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text('${o?['payment_instructions'] ?? ''}', style: const TextStyle(color: kMuted)),
           const SizedBox(height: 10),
@@ -242,7 +245,7 @@ class _OrderPageState extends State<OrderPage> {
             const Center(child: Text('O pagamento só é liberado ao prestador após a sua aprovação.', style: TextStyle(color: kMuted, fontSize: 12), textAlign: TextAlign.center)),
             if (o?['approval_due_at'] != null) Center(child: Text('Sem resposta, o serviço é aprovado automaticamente em ${dateBr(o?['approval_due_at'])}.', style: const TextStyle(color: kMuted, fontSize: 12), textAlign: TextAlign.center)),
           ],
-          if (status == 'completed' && o?['rating'] != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Sua avaliação: ${'★' * (int.tryParse('${o?['rating']}') ?? 0)}')),
+          if (status == 'completed' && o?['rating'] != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Sua avaliação: ${_stars(o?['rating'])}')),
         ]),
       ));
     }
